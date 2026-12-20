@@ -1,195 +1,88 @@
 # Carbon Footprint Tracker
 
 A final-year IoT and data-analysis project for collecting environmental sensor readings,
-storing them in a database, visualising them in a live dashboard, and predicting gas
-levels using machine-learning models.
+visualising them in a live dashboard, and exploring gas-level predictions with machine-learning models.
 
-The system uses an ESP8266-based sensor node to send temperature, humidity, and gas
-readings to a PHP API. The readings are stored in MariaDB/MySQL and presented through
-an automatically refreshing web dashboard.
+The system combines an ESP8266-based sensor node, PHP web services, a MariaDB/MySQL database,
+and a browser dashboard. The database, server scripts, and raw sensor exports are kept private
+and are not included in this public repository.
+
+## Public Project Contents
+
+- `co2_prediction_analysis_Final results.ipynb` - Jupyter notebook for analysing and comparing
+  BiLSTM and XGBoost gas-level prediction models.
 
 ## Features
 
-- Receive sensor readings over HTTP
-- Store temperature, humidity, and gas readings with timestamps
-- Display real-time temperature, humidity, and gas gauges
-- Plot historical sensor readings with Chart.js
-- Export all recorded readings as CSV
-- Compare Bidirectional LSTM and XGBoost gas-level predictions
-- Import a prepared database with sample sensor data
+- Environmental sensor data collection
+- Temperature, humidity, and gas-level monitoring
+- Real-time gauges and historical charts
+- CSV export of sensor readings
+- CO2/gas-level prediction and model comparison
+- Time-series analysis for IoT data
 
-## Project Structure
+## System Overview
 
-```text
-carbon-footprint-tracker/
-|-- carbontracker_db/
-|   |-- dht_data.php          # ESP8266 data ingestion API
-|   |-- get_dht_data.php      # Returns stored readings as JSON
-|   |-- export_csv.php        # Downloads readings as CSV
-|   |-- live_dashboard.php    # Live web dashboard
-|   `-- carbontracker_db.sql  # Database schema and sample records
-|-- co2_prediction_analysis_Final results.ipynb
-|-- dht_data_export dataset.csv
-|-- sensor_data.csv
-`-- README.md
-```
+1. An ESP8266 sensor node collects temperature, humidity, and gas readings.
+2. Readings are sent through an HTTP API.
+3. PHP services store the readings in a MariaDB/MySQL database.
+4. A dashboard retrieves recent readings and refreshes its charts and gauges.
+5. Recorded data can be exported and used for model training and evaluation.
 
-## Data Flow
+## Prediction Analysis
 
-1. The ESP8266 reads temperature, humidity, and gas-sensor values.
-2. The device sends the values to `dht_data.php` through an HTTP POST request.
-3. The PHP API inserts the readings into the `dht_data` table.
-4. `get_dht_data.php` returns the records to the dashboard as JSON.
-5. The dashboard refreshes every 10 seconds and updates its charts and gauges.
-6. The recorded dataset can be exported or used in the Jupyter notebook.
+The Jupyter notebook compares:
 
-## Database Schema
+- Bidirectional Long Short-Term Memory (BiLSTM)
+- XGBoost
 
-The `dht_data` table contains:
-
-| Column | Type | Description |
-| --- | --- | --- |
-| `id` | Integer | Unique record identifier |
-| `temperature` | Float | Temperature reading in degrees Celsius |
-| `humidity` | Float | Relative humidity percentage |
-| `gas_level` | Integer | Raw or calibrated gas-sensor reading |
-| `created_at` | Timestamp | Time the reading was recorded |
+The analysis uses time-series gas and environmental readings to prepare sequences, train
+models, generate predictions, and compare model performance.
 
 ## Requirements
 
-- Windows, Linux, or macOS system with a local web server
+### Python analysis
+
+- Jupyter Notebook or JupyterLab
+- pandas
+- NumPy
+- scikit-learn
+- TensorFlow/Keras
+- XGBoost
+- Matplotlib
+
+### Private IoT application
+
+- ESP8266
+- PHP 8 with MySQLi
 - Apache or another PHP-compatible web server
-- PHP 8 with MySQLi enabled
 - MariaDB or MySQL
-- phpMyAdmin, optional but recommended
-- Modern web browser
-- Jupyter Notebook or JupyterLab for the analysis notebook
-- Python packages used by the notebook, including:
-  - pandas
-  - NumPy
-  - scikit-learn
-  - TensorFlow/Keras
-  - XGBoost
-  - Matplotlib
 
-## Local Setup
-
-### 1. Import the database
-
-Open phpMyAdmin and import:
-
-```text
-carbontracker_db/carbontracker_db.sql
-```
-
-This creates the `carbontracker_db` database and `dht_data` table. The SQL file also
-contains sample readings.
-
-### 2. Deploy the PHP scripts
-
-Copy the `carbontracker_db` folder into your web-server document directory, such as:
-
-- XAMPP: `C:\xampp\htdocs\`
-- Apache Linux: `/var/www/html/`
-
-The PHP scripts currently use a local database connection:
-
-```text
-Host: localhost
-Database: carbontracker_db
-User: root
-Password: configured in your local database
-```
-
-Update the database host, name, username, and password in `dht_data.php`,
-`get_dht_data.php`, and `export_csv.php` for your environment. Do not commit real
-database credentials to source control.
-
-### 3. Open the dashboard
-
-Start Apache and MySQL, then open:
-
-```text
-http://localhost/carbontracker_db/live_dashboard.php
-```
-
-The dashboard retrieves updated data from `get_dht_data.php` every 10 seconds.
-
-## Connect an ESP8266
-
-Configure the device firmware to send a POST request to:
-
-```text
-http://<server-address>/carbontracker_db/dht_data.php
-```
-
-The request should contain these form fields:
-
-| Field | Example | Description |
-| --- | --- | --- |
-| `temperature` | `29.2` | Temperature in degrees Celsius |
-| `humidity` | `75.1` | Relative humidity percentage |
-| `gas` | `546` | Gas-sensor reading |
-
-Example POST parameters:
-
-```text
-temperature=29.2
-humidity=75.1
-gas=546
-```
-
-A successful request returns:
-
-```json
-{"status":"success","message":"Data logged"}
-```
-
-## API Endpoints
-
-| Endpoint | Method | Purpose |
-| --- | --- | --- |
-| `dht_data.php` | POST | Insert a sensor reading |
-| `get_dht_data.php` | GET | Retrieve all readings as JSON |
-| `export_csv.php` | GET | Download recorded readings as CSV |
-| `live_dashboard.php` | GET | Open the web dashboard |
-
-## Run the Prediction Analysis
+## Run the Analysis
 
 1. Install Jupyter and the required Python packages.
 2. Open `co2_prediction_analysis_Final results.ipynb`.
-3. Place or select an appropriate dataset with gas-level and temperature values.
-4. Run the notebook cells to prepare sequences, train the models, and compare predictions.
+3. Run the notebook cells in order.
+4. Supply an appropriate private dataset containing the required environmental and gas-level values.
 
-The notebook includes a Bidirectional LSTM model and an XGBoost model for gas-level
-prediction. Results may vary with the sensor calibration, data quality, and number of
-training samples.
+## Privacy
 
-## Sensor Datasets
+The following implementation and data assets are intentionally excluded from this repository:
 
-The repository includes two exported datasets:
+- Database schema and SQL dumps
+- PHP ingestion, dashboard, and export scripts
+- Raw sensor datasets
+- Database credentials and login details
+- Temporary office and editor files
 
-- `dht_data_export dataset.csv`: readings with timestamp, temperature, humidity, and gas level
-- `sensor_data.csv`: an additional exported sensor dataset with record IDs
-
-Values can differ between exports because they were collected or downloaded at different
-times.
-
-## Security and Deployment Notes
-
-- The current PHP scripts are intended for local development or a controlled network.
-- Add authentication and HTTPS before exposing the ingestion API publicly.
-- Validate sensor values and request size in `dht_data.php`.
-- Store database credentials in environment variables or a configuration file outside the
-  web-accessible directory.
-- Use HTTPS or a private network for ESP8266 communication.
+Database credentials and private data must not be committed to source control.
 
 ## Future Improvements
 
 - Add ESP8266 firmware and wiring documentation
-- Support sensor units and calibration metadata
-- Add authentication and role-based dashboard access
-- Display carbon-footprint estimates using validated conversion factors
+- Support sensor calibration and unit metadata
+- Add dashboard authentication
+- Add secure HTTPS communication
+- Add carbon-footprint estimates using validated conversion factors
 - Schedule model retraining with new sensor data
-- Add unit and integration tests
-- Package the application with Docker
+- Add automated tests and deployment documentation
